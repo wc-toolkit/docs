@@ -32,18 +32,6 @@ The package expects `effect` 4.2 or later, which you already use with Effect UI.
 
 Use the entry point that matches your manifest workflow. All three accept the same [options](#configuration) and write the same output.
 
-### With the CEM Analyzer
-
-Add the plugin to `custom-elements-manifest.config.mjs` and run `cem analyze`. The plugin runs when the analyzer finishes:
-
-```js
-import { effectUiWrapperPlugin } from "@wc-toolkit/effect-ui-wrappers";
-
-export default {
-  plugins: [effectUiWrapperPlugin({ outdir: "./src/effect-ui" })],
-};
-```
-
 ### With the WC Toolkit CEM Generator
 
 Add the plugin to `cem-generator.config.mjs` and run `cem generate`. The plugin runs after the manifest is generated and validated, so the bindings always match the final CEM:
@@ -53,6 +41,18 @@ import { effectUiWrapperGeneratorPlugin } from "@wc-toolkit/effect-ui-wrappers";
 
 export default {
   plugins: [effectUiWrapperGeneratorPlugin({ outdir: "./src/effect-ui" })],
+};
+```
+
+### With the CEM Analyzer
+
+Add the plugin to `custom-elements-manifest.config.mjs` and run `cem analyze`. The plugin runs when the analyzer finishes:
+
+```js
+import { effectUiWrapperPlugin } from "@wc-toolkit/effect-ui-wrappers";
+
+export default {
+  plugins: [effectUiWrapperPlugin({ outdir: "./src/effect-ui" })],
 };
 ```
 
