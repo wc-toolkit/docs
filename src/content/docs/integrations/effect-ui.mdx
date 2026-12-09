@@ -1,0 +1,141 @@
+---
+title: Effect UI Wrappers
+description: Generate typed Effect UI bindings for your custom elements from a Custom Elements Manifest.
+head:
+  - tag: meta
+    attrs:
+      property: og:image
+      content: https://wc-toolkit.com/images/wc-toolkit_effect-ui.png
+  - tag: meta
+    attrs:
+      property: twitter:image
+      content: https://wc-toolkit.com/images/wc-toolkit_effect-ui.png
+hero:
+  title: "Effect UI Wrappers"
+  tagline: Generate typed Effect UI bindings for your custom elements
+  image:
+    alt: WC Toolkit Effect UI Wrappers artwork
+    file: ../../../assets/wc-toolkit_effect-ui.png
+---
+
+`@wc-toolkit/effect-ui-wrappers` generates [Effect UI](https://effect.website/docs/v4/api/effect/ui/html/Html) bindings from a [Custom Elements Manifest (CEM)](https://custom-elements-manifest.open-wc.org/). Each custom element becomes an `Html.customElement` binding with typed properties and events, so your Effect UI views are checked against your web component API.
+
+## Install
+
+```bash
+npm install -D @wc-toolkit/effect-ui-wrappers
+```
+
+The package expects `effect` 4.2 or later, which you already use with Effect UI. If you generate wrappers with the WC Toolkit CEM Generator, also install `@wc-toolkit/cem-generator`. It is an optional peer dependency.
+
+## Generate bindings
+
+Use the entry point that matches your manifest workflow. All three accept the same [options](#configuration) and write the same output.
+
+### With the CEM Analyzer
+
+Add the plugin to `custom-elements-manifest.config.mjs` and run `cem analyze`. The plugin runs when the analyzer finishes:
+
+```js
+import { effectUiWrapperPlugin } from "@wc-toolkit/effect-ui-wrappers";
+
+export default {
+  plugins: [effectUiWrapperPlugin({ outdir: "./src/effect-ui" })],
+};
+```
+
+### With the WC Toolkit CEM Generator
+
+Add the plugin to `cem-generator.config.mjs` and run `cem generate`. The plugin runs after the manifest is generated and validated, so the bindings always match the final CEM:
+
+```js
+import { effectUiWrapperGeneratorPlugin } from "@wc-toolkit/effect-ui-wrappers";
+
+export default {
+  plugins: [effectUiWrapperGeneratorPlugin({ outdir: "./src/effect-ui" })],
+};
+```
+
+### Programmatically
+
+For a build script or custom tooling, pass a manifest object directly to the generator:
+
+```ts
+import manifest from "./custom-elements.json" with { type: "json" };
+import { generateEffectUiWrappers } from "@wc-toolkit/effect-ui-wrappers";
+
+generateEffectUiWrappers(manifest, { outdir: "./src/effect-ui" });
+```
+
+## Use generated bindings
+
+The output directory contains one `.ts` file per custom element, named after its class, and an `index.ts` barrel that re-exports them all. Call a binding with the view's `h` function, then set its properties and listen for its events:
+
+```ts
+import { Html } from "effect/ui/html";
+import { Schema } from "effect";
+import { MyButton } from "./effect-ui";
+
+const Msg = Schema.Struct({ _tag: Schema.Literal("Clicked"), clickCount: Schema.Number });
+type Msg = typeof Msg.Type;
+
+export const view = (h: Html.H<Msg>) =>
+  MyButton(h)
+    .variant("primary")
+    .on("my-click", ({ clickCount }) => ({ _tag: "Clicked" as const, clickCount }));
+```
+
+Property names and types come from the element's public fields, and event payloads come from each event's `detail` type. A wrong property name or payload shape is a compile-time error, not a runtime surprise.
+
+A generated binding looks like this:
+
+```ts
+export const MyButton = Html.customElement({
+  tag: "my-button",
+  properties: {
+    variant: Schema.Literals(["primary", "secondary"]),
+  },
+  events: {
+    "my-click": Schema.Struct({ clickCount: Schema.Number }),
+  },
+});
+```
+
+The generated module imports the element's source file, so the element's `customElements.define` call runs when the binding is loaded.
+
+## How types are mapped
+
+The generator reads each member's type from the manifest and converts it to an Effect Schema. When the manifest includes a `parsedType` field, which the framework plugins in `@wc-toolkit/cem-generator` produce using the TypeScript checker, the resolved type is used instead. Named types such as `ButtonVariant` are expanded to their real shape.
+
+| CEM type | Schema |
+| --- | --- |
+| `string`, `number`, `boolean` | `Schema.String`, `Schema.Number`, `Schema.Boolean` |
+| `'a' \| 'b'` | `Schema.Literals(["a", "b"])` |
+| `string[]`, `Array<T>` | `Schema.Array(...)` |
+| `T \| null` | `Schema.NullOr(...)` |
+| `{ a: string; b?: number }` | `Schema.Struct({ ... })` |
+| Event `CustomEvent<T>` or `{ ... }` | Schema for the event's `detail` |
+| Event with no detail | `Schema.Struct({})` |
+| Named type with `parsedType` | Schema derived from the resolved type |
+| Anything else | `Schema.Unknown` |
+
+## Configuration
+
+All three entry points accept the same options:
+
+| Option | Default | Purpose |
+| --- | --- | --- |
+| `outdir` | `"./effect-ui"` | Directory for generated files. |
+| `modulePath` | CEM module path | `(className, tagName, cemModulePath?) => string` to customize element module imports. |
+| `defaultExport` | `false` | Import element classes as default exports. |
+| `tagFormatter` | — | `(tagName, componentName) => string` to change the rendered tag name. |
+| `componentNameFormatter` | — | `(tagName, componentName) => string` to change the generated export name. |
+| `exclude` | `[]` | Class names to skip. |
+| `debug` | `false` | Log generation progress. |
+| `skip` | `false` | Skip generation, useful for conditional builds. |
+
+## Limitations
+
+- Only public, non-static class fields become properties. Attributes that have no matching field are not generated.
+- Properties that clash with reserved Effect builder names, such as `id`, `class`, `style`, `key`, `ref`, and `children`, are skipped.
+- Generated files are TypeScript source and need `effect` at build time.
