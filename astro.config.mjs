@@ -97,6 +97,7 @@ export default defineConfig({
             { label: "Overview", slug: "integrations/overview" },
             { label: "Angular", slug: "integrations/angular" },
             { label: "React", slug: "integrations/react" },
+            { label: "Effect UI", slug: "integrations/effect-ui" },
             { label: "JSX", slug: "integrations/jsx" },
             { label: "Vue.js", slug: "integrations/vuejs" },
             { label: "Svelte", slug: "integrations/svelte" },
