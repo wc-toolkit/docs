@@ -18,7 +18,7 @@ hero:
     file: ../../../assets/wc-toolkit_effect-ui.png
 ---
 
-`@wc-toolkit/effect-ui-wrappers` generates [Effect UI](https://effect.website/docs/v4/api/effect/ui/html/Html) bindings from a [Custom Elements Manifest (CEM)](https://custom-elements-manifest.open-wc.org/). Each custom element becomes an `Html.customElement` binding with typed properties and events, so your Effect UI views are checked against your web component API.
+`@wc-toolkit/effect-ui-wrappers` generates [Effect UI](https://effect.website/docs/v4/api/effect/ui/html/Html) bindings from a [Custom Elements Manifest (CEM)](https://github.com/webcomponents/custom-elements-manifest). Each custom element becomes an `Html.customElement` binding with typed properties and events, so your Effect UI views are checked against your web component API.
 
 ## Install
 
@@ -34,7 +34,7 @@ Use the entry point that matches your manifest workflow. All three accept the sa
 
 ### With the WC Toolkit CEM Generator
 
-Add the plugin to `cem-generator.config.mjs` and run `cem generate`. The plugin runs after the manifest is generated and validated, so the bindings always match the final CEM:
+Add the plugin to `cem-generator.config.mjs` and run `cem generate`. See the [CEM Generator docs](https://cem-generator.wc-toolkit.com/) for the full configuration. The plugin runs after the manifest is generated and validated, so the bindings always match the final CEM:
 
 ```js
 import { effectUiWrapperGeneratorPlugin } from "@wc-toolkit/effect-ui-wrappers";
@@ -46,7 +46,7 @@ export default {
 
 ### With the CEM Analyzer
 
-Add the plugin to `custom-elements-manifest.config.mjs` and run `cem analyze`. The plugin runs when the analyzer finishes:
+Add the plugin to `custom-elements-manifest.config.mjs` and run `cem analyze`. See the [CEM Analyzer docs](https://custom-elements-manifest.open-wc.org/) for the full configuration. The plugin runs when the analyzer finishes:
 
 ```js
 import { effectUiAnalyzerWrapperPlugin } from "@wc-toolkit/effect-ui-wrappers";
